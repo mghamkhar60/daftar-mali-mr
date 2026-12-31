@@ -1,0 +1,11 @@
+export type Batch={id:string;productId:string;qty:number;unitCost:number;date:string};
+export type Product={id:string;brand:string;size:string;pattern:string;qty:number;price:number;minQty:number;image?:string;batches:Batch[]};
+export type Party={id:string;name:string;phone:string;plate?:string;note?:string};
+export type SaleLine={productId:string;qty:number;price:number;cost:number};
+export type Sale={id:string;no:number;date:string;customer:string;phone:string;plate:string;lines:SaleLine[];discount:number;total:number;paid:number;balance:number;status:'active'|'returned';note:string};
+export type Purchase={id:string;no:number;date:string;supplier:string;lines:SaleLine[];total:number;paid:number;balance:number;status:'active'|'returned'};
+export type Tx={id:string;date:string;kind:'income'|'expense';category:string;party:string;amount:number;note:string};
+export type Debt={id:string;party:string;kind:'payable'|'receivable';amount:number;paid:number;due:string;phone:string;note:string};
+export type Trash={id:string;type:string;label:string;payload:any;deletedAt:string};
+export type State={products:Product[];customers:Party[];suppliers:Party[];sales:Sale[];purchases:Purchase[];transactions:Tx[];debts:Debt[];trash:Trash[];settings:{shopName:string;currency:string;theme:string;threshold:number;calendar:string;pin:string}};
+export const blankState:State={products:[],customers:[],suppliers:[],sales:[],purchases:[],transactions:[],debts:[],trash:[],settings:{shopName:'لاستیک‌فروشی حبیب‌الله نورزایی',currency:'USD',theme:'teal',threshold:3,calendar:'shamsi',pin:''}};
