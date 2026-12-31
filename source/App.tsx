@@ -310,7 +310,11 @@ function calculateFifoCost(state: AppState, tire: TireItem, quantity: number, sa
 
   const handlePurchase = (payload: PurchasePayload) => {
     const total = payload.pricePerPair * payload.pairs;
-    const remaining = Math.max(0, total - payload.paid);
+    if (!Number.isFinite(total) || payload.pairs <= 0 || payload.pricePerPair <= 0 || payload.paid < 0 || payload.paid > total) {
+      notify('اطلاعات خرید یا مبلغ پرداختی نامعتبر است');
+      return;
+    }
+    const remaining = total - payload.paid;
 
     setState((prev) => {
       // Update or insert tire inventory
@@ -436,7 +440,11 @@ function calculateFifoCost(state: AppState, tire: TireItem, quantity: number, sa
     const tire = state.inventory.find((i) => i.id === payload.tireId);
     if (!tire) return;
     const total = payload.pairs * payload.pricePerPair;
-    const remaining = Math.max(0, total - payload.paid);
+    if (!Number.isFinite(total) || payload.pairs <= 0 || payload.pricePerPair <= 0 || payload.paid < 0 || payload.paid > total) {
+      notify('اطلاعات فروش یا مبلغ دریافتی نامعتبر است');
+      return;
+    }
+    const remaining = total - payload.paid;
     if (payload.pairs <= 0 || payload.pairs > tire.pairs) {
       notify('تعداد فروش از موجودی انبار بیشتر است');
       return;
@@ -562,7 +570,11 @@ function calculateFifoCost(state: AppState, tire: TireItem, quantity: number, sa
   const handlePayDebt = (debtId: string, amount: number, reason: string, date: string) => {
     const target = state.debts.find((d) => d.id === debtId);
     if (!target) return;
-    const remaining = Math.max(0, target.amount - amount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > target.amount) {
+      notify('مبلغ پرداخت باید مثبت و حداکثر برابر بدهی باقی‌مانده باشد');
+      return;
+    }
+    const remaining = target.amount - amount;
 
     setState((prev) => ({
       ...prev,
@@ -628,7 +640,11 @@ function calculateFifoCost(state: AppState, tire: TireItem, quantity: number, sa
   ) => {
     const target = state.receivables.find((r) => r.id === receivableId);
     if (!target) return;
-    const remaining = Math.max(0, target.amount - amount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > target.amount) {
+      notify('مبلغ دریافت باید مثبت و حداکثر برابر طلب باقی‌مانده باشد');
+      return;
+    }
+    const remaining = target.amount - amount;
 
     setState((prev) => ({
       ...prev,
