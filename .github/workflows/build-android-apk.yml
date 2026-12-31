@@ -1,0 +1,78 @@
+name: Build MR Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "source/Daftar-Mali-MR-React-Capacitor7.zip"
+      - ".github/workflows/build-android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract complete app source
+        run: |
+          unzip -o source/Daftar-Mali-MR-React-Capacitor7.zip -d .
+          test -f Daftar-Mali-MR/package.json
+          test -f Daftar-Mali-MR/src/App.tsx
+
+      - name: Install dependencies
+        working-directory: Daftar-Mali-MR
+        run: npm install
+
+      - name: Build web app
+        working-directory: Daftar-Mali-MR
+        run: npm run build
+
+      - name: Add Android platform
+        working-directory: Daftar-Mali-MR
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        working-directory: Daftar-Mali-MR
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: Daftar-Mali-MR/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MR-Daftar-Mali-Android-APK
+          path: Daftar-Mali-MR/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MR-Daftar-Mali-Web-Build
+          path: Daftar-Mali-MR/dist/
+          if-no-files-found: error
+          retention-days: 30
